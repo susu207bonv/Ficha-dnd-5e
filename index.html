@@ -141,9 +141,23 @@ input[readonly]{background:transparent;border-style:dashed}
   </div>
 
   <div id="pane-mesas" hidden>
+    <section class="card" id="acct-card" hidden style="margin-bottom:14px" aria-labelledby="acct-h">
+      <h2 id="acct-h">Conta online</h2>
+      <div id="acct-out">
+        <p class="hint" style="margin-top:0">Entre ou crie uma conta com e-mail para guardar as fichas na nuvem e usar mesas online em qualquer aparelho.</p>
+        <label class="f"><span>E-mail</span><input id="ac-email" type="email" autocomplete="email" inputmode="email"></label>
+        <label class="f"><span>Senha (mínimo 6 caracteres)</span><input id="ac-pass" type="password" autocomplete="current-password"></label>
+        <div class="tools"><button class="btn pri" id="ac-in" type="button">Entrar</button><button class="btn" id="ac-up" type="button">Criar conta</button><button class="btn" id="ac-reset" type="button">Esqueci a senha</button></div>
+      </div>
+      <div id="acct-in" hidden>
+        <p style="margin:0 0 10px">Conectado como <b id="ac-mail"></b></p>
+        <div class="tools"><button class="btn" id="ac-out" type="button">Sair da conta</button></div>
+      </div>
+      <p class="hint" id="ac-msg" role="status"></p>
+    </section>
     <section class="card" id="perfil-card" style="margin-bottom:14px" aria-labelledby="h-perfil">
       <h2 id="h-perfil">Criar perfil de conta</h2>
-      <p class="hint" style="margin-top:0">Você entra com a sua conta Claude. No perfil você escolhe o apelido e a foto que o mestre e a mesa veem.</p>
+      <p class="hint" style="margin-top:0"><span id="ap-how">Você entra com a sua conta Claude.</span> No perfil você escolhe o apelido e a foto que o mestre e a mesa veem.</p>
       <div class="portrait"><div class="imgbox round" id="img-perfil"></div><div class="pact"><label class="btn filebtn"><span data-imgtxt="perfil">Adicionar foto</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-imgin="perfil" aria-label="Escolher imagem"></label><button class="btn" type="button" data-imgdel="perfil" hidden>Remover foto</button></div><p class="hint imghint" hidden style="flex-basis:100%;margin:0">Se o seletor de imagem não abrir, abra este arquivo no navegador do celular (Chrome ou Safari). A pré-visualização de apps costuma bloquear o envio de imagens.</p></div>
       <div class="grid" style="gap:10px">
         <label class="f"><span>Apelido</span><input id="ap-nome" maxlength="30" autocomplete="off"></label>
@@ -720,17 +734,75 @@ function save(){
   clearTimeout(timer);timer=setTimeout(flush,700);
 }
 
+/* ---------- conta por e-mail (Firebase), fora do Claude ---------- */
+const FBCFG={apiKey:"AIzaSyBUb-IXveDgdfJV4O-KwF6Ic_8G25xprIE",authDomain:"ficha-dnd-d3f45.firebaseapp.com",projectId:"ficha-dnd-d3f45",storageBucket:"ficha-dnd-d3f45.firebasestorage.app",messagingSenderId:"1008075394269",appId:"1:1008075394269:web:a6824db2cd96a67a8c1f34"};
+const FBOK=!window.claude&&/^https?:$/.test(location.protocol);
+let FBA=null,FBUSER=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);});}
+async function fbInit(){
+  if(FBA)return FBA;
+  if(!FBOK)throw new Error('proto');
+  const base='https://www.gstatic.com/firebasejs/10.14.1/';
+  await loadScript(base+'firebase-app-compat.js');
+  await Promise.all([loadScript(base+'firebase-auth-compat.js'),loadScript(base+'firebase-firestore-compat.js')]);
+  firebase.initializeApp(FBCFG);
+  const db=firebase.firestore();
+  try{db.settings({experimentalAutoDetectLongPolling:true,merge:true});}catch(e){}
+  FBA={auth:firebase.auth(),db};
+  return FBA;
+}
+function fbUser(){return new Promise(res=>{const u=FBA.auth.onAuthStateChanged(x=>{u();res(x);});});}
+function renderAcct(){
+  const c=$('#acct-card');c.hidden=!FBOK;
+  if(!FBOK)return;
+  $('#ap-how').textContent='Você entra com o seu e-mail.';
+  $('#acct-out').hidden=!!FBUSER;$('#acct-in').hidden=!FBUSER;
+  $('#ac-mail').textContent=FBUSER?(FBUSER.email||''):'';
+}
+function acctErr(e){
+  const c=(e&&e.code)||'';
+  return ({'auth/invalid-email':'E-mail inválido.','auth/missing-password':'Digite a senha.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem conta. Use Entrar.','auth/user-not-found':'Conta não encontrada. Use Criar conta.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.','auth/unauthorized-domain':'Este endereço ainda não está autorizado no Firebase.','auth/operation-not-allowed':'O login por e-mail não está ativado no Firebase.'})[c]||'Não consegui concluir. Tente de novo.';
+}
+async function acctDo(kind){
+  const em=$('#ac-email').value.trim(),pw=$('#ac-pass').value,msg=$('#ac-msg');
+  if(!em){msg.textContent='Digite o e-mail.';return;}
+  if(kind!=='reset'&&!pw){msg.textContent='Digite a senha.';return;}
+  msg.textContent='Aguarde…';
+  try{
+    const fb=await fbInit();
+    if(kind==='reset'){await fb.auth.sendPasswordResetEmail(em);msg.textContent='Enviei um e-mail para redefinir a senha. Veja também o spam.';return;}
+    if(kind==='up')await fb.auth.createUserWithEmailAndPassword(em,pw);else await fb.auth.signInWithEmailAndPassword(em,pw);
+    $('#ac-pass').value='';
+    FBUSER=fb.auth.currentUser;renderAcct();
+    msg.textContent='Conectado. Carregando as suas fichas…';
+    await initStore();
+    msg.textContent=DB?'':'Conectado, mas não consegui carregar a conta agora.';
+  }catch(e){msg.textContent=acctErr(e);}
+}
+function wireA(){
+  $('#ac-in').onclick=()=>acctDo('in');$('#ac-up').onclick=()=>acctDo('up');$('#ac-reset').onclick=()=>acctDo('reset');
+  $('#ac-out').onclick=async()=>{try{const fb=await fbInit();await fb.auth.signOut();}catch(e){}location.reload();};
+  renderAcct();
+}
 async function initStore(){
   try{await initStore0();}finally{connTried=true;renderPerfil();}
 }
 async function initStore0(){
   const st=$('#libst');
   try{
-    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
-    if(!db||!user)throw 0;
-    const uid=await user.id(); if(!uid)throw 0;
+    let db,user=null,uid;
+    if(window.claude){
+      [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+      if(!db||!user)throw 0;
+      uid=await user.id(); if(!uid)throw 0;
+    }else{
+      const fb=await fbInit();
+      FBUSER=await fbUser();renderAcct();
+      if(!FBUSER)throw 0;
+      db=fb.db;uid=FBUSER.uid;
+    }
     DB=db;UID=uid;USERAPI=user;
-    try{canWrite=await user.can('data.write');}catch(e){canWrite=null;}
+    if(user){try{canWrite=await user.can('data.write');}catch(e){canWrite=null;}}
     store={set:e=>DB.doc(P.ficha(e.id)).set(clean({id:e.id,up:e.up,s:e.s,t:e.t||'pj',sh:e.sh||[]})),del:id=>DB.doc(P.ficha(id)).delete()};
     const snap=await withTimeout(DB.collection('data/users/'+UID).get());
     if(snap.metadata&&snap.metadata.fromCache){st.textContent='Não consegui ler a conta agora. Mostrando as fichas deste aparelho.';renderPerfil();return;}
@@ -761,7 +833,7 @@ async function initStore0(){
     loadMesas();
   }catch(err){
     store=null;DB=null;
-    st.textContent='Sem conta conectada nesta tela. As fichas ficam só neste aparelho.';
+    st.textContent=FBOK?(FBUSER?'Não consegui conectar agora. As fichas ficam neste aparelho.':'Entre na conta (aba Mesas) para guardar as fichas online. Por enquanto ficam só neste aparelho.'):'Sem conta conectada nesta tela. As fichas ficam só neste aparelho.';
     renderPerfil();
   }
 }
@@ -1067,12 +1139,12 @@ function renderPerfil(){
   const w=$('#who');w.hidden=false;w.innerHTML=avatar(src,PERFIL.nome,'sm')+'<span>'+esc(has?PERFIL.nome:'Criar perfil')+'</span>';
   let m='';
   if(!connTried)m='Conectando…';
-  else if(!DB)m='Sem conexão: o perfil fica salvo neste aparelho e vai para a sua conta quando houver conexão.';
+  else if(!DB)m=FBOK&&!FBUSER?'Entre ou crie uma conta com e-mail (quadro acima) para usar mesas online. Enquanto isso o perfil fica neste aparelho.':'Sem conexão: o perfil fica salvo neste aparelho e vai para a sua conta quando houver conexão.';
   else if(!perfilOk)m='Carregando a sua conta…';
   else if(canWrite===false)m='Você tem acesso só de leitura a esta página. Peça ao dono para te convidar como Colaborador.';
   else if(!has)m='Escolha um apelido para criar o perfil e poder entrar em mesas.';
   $('#ap-msg').textContent=m;
-  $('#srv-st').textContent=(connTried&&!DB)?'Sem conexão: dá para criar uma mesa só neste aparelho. Entrar com código precisa de conta.':'';
+  $('#srv-st').textContent=(connTried&&!DB)?(FBOK&&!FBUSER?'Sem conta conectada: dá para criar uma mesa só neste aparelho. Para mesa online ou entrar com código, entre na conta acima.':'Sem conexão: dá para criar uma mesa só neste aparelho. Entrar com código precisa de conta.'):'';
   renderBanner();
 }
 async function syncMembers(){
@@ -1457,7 +1529,7 @@ function wireB(){
 
 function boot(hd){
   if(!window.claude)$$('.imghint').forEach(e=>{e.hidden=false;});
-  build();buildM();wire();wireM();wireS();wireI();wireB();
+  build();buildM();wire();wireM();wireS();wireI();wireB();wireA();
   LIB=localRead();LM=lmRead();checkStorage();
   const lp=perfilLocalRead();
   if(lp)PERFIL=Object.assign(PERFIL,{nome:String(lp.nome||'').slice(0,30),bio:String(lp.bio||'').slice(0,100),img:safeImg(lp.img),up:lp.up||0});
