@@ -281,7 +281,6 @@ input[readonly]{background:transparent;border-style:dashed}
     <div class="pill"><label><span>Inspiração</span><input type="checkbox" data-k="inspiracao" id="inspiracao" aria-label="Inspiração"></label></div>
   </div>
   <div class="tools">
-    <button class="btn" id="b-std" type="button">Distribuição padrão (15 14 13 12 10 8)</button>
     <button class="btn" id="b-4d6" type="button">Rolar 4d6, descartando o menor</button>
   </div>
 </section>
@@ -1604,8 +1603,7 @@ document.addEventListener('click',e=>{
 });
 
 function wire(){
-  $('#b-std').onclick=()=>{[15,14,13,12,10,8].forEach((v,i)=>S['a_'+AB[i][0]]=v);commit();};
-  $('#b-4d6').onclick=()=>{AB.forEach(([k])=>{const r=[d(6),d(6),d(6),d(6)].sort((a,b)=>a-b);S['a_'+k]=r[1]+r[2]+r[3];});commit();};
+  $('#b-4d6').onclick=()=>{S.std=false;AB.forEach(([k])=>{const r=[d(6),d(6),d(6),d(6)].sort((a,b)=>a-b);S['a_'+k]=r[1]+r[2]+r[3];});commit();};
   $('#b-dmg').onclick=()=>hp(-1);
   $('#b-heal').onclick=()=>hp(1);
   $('#b-rest').onclick=longRest;
