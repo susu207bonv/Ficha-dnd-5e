@@ -190,11 +190,14 @@ input[readonly]{background:transparent;border-style:dashed}
 </main>
 
 <main class="lib" id="view-srv" hidden>
-  <div class="srvtop"><button class="btn" type="button" id="b-srv-back">← Mesas</button><h2 id="srv-title">Mesa</h2><i class="bd" id="srv-role"></i></div>
-  <section class="card" style="margin-bottom:14px">
-    <div class="inline"><div class="f"><span style="font-size:13px;color:var(--mut)">Código da mesa</span><b class="code" id="srv-code"></b></div><button class="btn" type="button" id="srv-go" hidden>Ativar o código online</button><button class="btn" type="button" id="srv-copy">Copiar código</button></div>
+  <div class="srvtop"><button class="btn" type="button" id="b-srv-back">← Mesas</button></div>
+  <section class="hero" id="srv-hero">
+    <div class="hl"><div class="crest" id="srv-crest" aria-hidden="true"></div><div class="ht"><i class="bd" id="srv-role"></i><h2 id="srv-title">Mesa</h2></div></div>
+    <div class="faces" id="srv-faces"></div>
+    <div class="hcode"><div><span>Código da mesa</span><b class="code" id="srv-code"></b></div><button class="btn" type="button" id="srv-go" hidden>Ativar o código online</button><button class="btn" type="button" id="srv-copy">Copiar código</button></div>
     <p class="hint" id="srv-msg" role="status">Passe o código para os jogadores entrarem.</p>
   </section>
+  <nav id="mtabs" aria-label="Partes da mesa"></nav>
   <section class="card dicebox" id="srv-dice" style="margin-bottom:14px">
     <h2>Rolar na mesa</h2>
     <div id="srv-dicebody"></div>
@@ -231,7 +234,7 @@ input[readonly]{background:transparent;border-style:dashed}
     <h2>Quem está na mesa</h2>
     <div id="srv-members"></div>
   </section>
-  <div class="tools"><button class="btn" type="button" id="srv-leave">Sair da mesa</button></div>
+  <div class="tools" id="srv-sair"><button class="btn" type="button" id="srv-leave">Sair da mesa</button></div>
 </main>
 
 <nav id="stabs" aria-label="Partes da ficha" hidden></nav>
@@ -244,6 +247,7 @@ input[readonly]{background:transparent;border-style:dashed}
     <label class="f"><span>Classe</span><select data-k="classe" id="classe"></select></label>
     <label class="f"><span>Edição das regras</span><select data-k="ed" id="ed"><option value="2024">5.5e (Livro de 2024)</option><option value="2014">5e (Livro de 2014)</option></select></label>
     <label class="f"><span>Nível (1 a 20)</span><input type="number" inputmode="numeric" min="1" max="20" data-k="nivel" id="nivel"></label>
+    <div id="mc-box" class="mcbox"></div>
     <label class="f"><span id="raca_t">Raça</span><select data-k="raca_id" id="raca_id"></select></label>
     <label class="f" id="raca_l"><span id="raca_nt">Nome da raça personalizada</span><input data-k="raca" id="raca" autocomplete="off" maxlength="40"></label>
     <label class="f" id="bg_l" hidden><span>Antecedente</span><select data-k="bg" id="bg"></select></label>
@@ -431,6 +435,33 @@ input[readonly]{background:transparent;border-style:dashed}
 .pl small{display:block;color:var(--mut)}
 .pl .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}
 .pl .bar i{display:block;height:100%;background:var(--acc)}
+.mcbox{grid-column:1/-1}
+.mcbox[hidden]{display:none}
+.mcl{display:grid;grid-template-columns:1fr 70px auto;gap:6px;margin-bottom:10px}
+.mcl .mcsub{grid-column:1/-1}
+.mcli{list-style:none}
+.mcard button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;padding:14px;border-radius:16px;border:1px solid hsl(var(--h) 55% 55% / .6);background:linear-gradient(120deg,hsl(var(--h) 55% 26% / .85),var(--card) 70%);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.mcard .mi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.mcard .mi b{font:700 20px var(--disp);overflow-wrap:anywhere}
+.mcard .mi small{color:var(--mut)}
+.mcard .seta{font-size:30px;opacity:.7}
+.crest{width:56px;height:56px;flex:none;display:grid;place-items:center;font:700 28px var(--disp);color:#fff;background:linear-gradient(160deg,hsl(var(--h) 60% 48%),hsl(var(--h) 65% 24%));border:2px solid rgba(255,255,255,.35);clip-path:polygon(0 0,100% 0,100% 68%,50% 100%,0 68%);padding-bottom:8px}
+.hero{--h:350;position:relative;overflow:hidden;border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid hsl(var(--h) 55% 55% / .6);background:radial-gradient(120% 140% at 0 0,hsl(var(--h) 60% 30% / .9),transparent 60%),var(--card);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.hl{display:flex;gap:14px;align-items:center;min-width:0}
+.ht{min-width:0}
+.hero h2{font:700 26px var(--disp);color:var(--ink);text-transform:none;letter-spacing:0;margin:2px 0 0;overflow-wrap:anywhere}
+.faces{display:flex;align-items:center;flex-wrap:wrap;margin-top:12px;gap:4px}
+.faces:empty{display:none}
+.faces span{color:var(--mut);font-size:13px;margin-left:6px}
+.hcode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--field)}
+.hcode>div{flex:1;min-width:130px;display:flex;flex-direction:column}
+.hcode span{font-size:12px;color:var(--mut)}
+.hero .hint{margin-bottom:0}
+#mtabs{display:flex;gap:6px;position:sticky;top:0;z-index:4;padding:8px 0;margin-bottom:8px}
+#mtabs button{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;font-weight:700;font-size:14px;cursor:pointer}
+#mtabs button[hidden]{display:none}
+#mtabs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+#view-srv>.fora{display:none!important}
 .pips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px}
 .pip{width:26px;height:26px;border-radius:7px;border:2px solid var(--acc);background:transparent;cursor:pointer;padding:0}
 .pip.on{background:var(--acc);opacity:.35}
@@ -987,17 +1018,18 @@ function renderSubs(){
 }
 let treeKey='';
 function renderTree(lvl){
-  const c=CL[S.classe]||CL.guerreiro,sb=curSub(),xp=Math.max(0,+S.xp||0);
+  const c=CL[S.classe]||CL.guerreiro,sb=curSub(),xp=Math.max(0,+S.xp||0),main=nivelMain(),ex=mcList();
+  lvl=nivelTotal();
   const byXp=XPT.filter(v=>xp>=v).length,next=XPT[lvl];
   $('#xp-lv').textContent='Nível '+lvl;
   $('#xp-txt').textContent=next===undefined?xp.toLocaleString('pt-BR')+' XP · nível máximo':xp.toLocaleString('pt-BR')+' / '+next.toLocaleString('pt-BR')+' XP';
   $('#xpfill').style.width=next===undefined?'100%':Math.max(0,Math.min(100,(xp-XPT[lvl-1])/(next-XPT[lvl-1])*100))+'%';
-  const up=$('#xp-up');up.hidden=!(byXp>lvl);up.textContent='Subir para o nível '+(lvl+1);
+  const up=$('#xp-up');up.hidden=!(byXp>lvl);up.textContent='Subir para o nível '+(lvl+1)+(ex.length?' ('+c.n+')':'');
   $('#subn_l').hidden=S.sub!=='custom';
   const subName=sb?sb[1]:S.sub==='custom'?(S.sub_nome||'Subclasse própria'):'';
   const hab=Array.isArray(S.hab)?S.hab:[];
   /* só redesenha a árvore quando algo dela muda, para não fechar o que está aberto */
-  const key=JSON.stringify([cur,S.ed,S.classe,S.sub,lvl,hab,ro]);
+  const key=JSON.stringify([cur,S.ed,S.classe,S.sub,lvl,main,ex,hab,ro]);
   if(key===treeKey&&$('#tree').childElementCount)return;
   treeKey=key;
   const item=(n,d,tag,extra)=>`<details><summary>${esc(n)}${tag?`<em>${esc(tag)}</em>`:''}</summary><p>${esc(d||'Sem descrição.')}</p>${extra||''}</details>`;
@@ -1008,9 +1040,15 @@ function renderTree(lvl){
     const top=c.t==='manual'?0:slotsFor(c,l).reduce((a,n,i)=>n?i+1:a,0);
     if(top>prev){feats.push(item('Magias de '+top+'º círculo','Novos espaços de magia liberados.'));prev=top;}
     hab.forEach((x,i)=>{if(x&&Math.min(20,Math.max(1,+x.l||1))===l)feats.push(item(x.n,x.d,'homebrew',`<button type="button" class="btn" data-delhab="${i}"${ro?' disabled':''}>Remover</button>`));});
-    const on=l<=lvl;
-    html+=`<li class="${on?'on':''}${l===lvl?' now':''}"><span class="node">${l}</span><div class="hd">${on?'Desbloqueado':'🔒 Bloqueado'}<small>${XPT[l-1].toLocaleString('pt-BR')} XP · proficiência +${2+Math.floor((l-1)/4)}</small></div><div class="feats">${feats.join('')}</div></li>`;
+    const on=l<=main;
+    html+=`<li class="${on?'on':''}${l===main?' now':''}"><span class="node">${l}</span><div class="hd">${on?'Desbloqueado':'🔒 Bloqueado'}<small>${XPT[l-1].toLocaleString('pt-BR')} XP · proficiência +${2+Math.floor((l-1)/4)}</small></div><div class="feats">${feats.join('')}</div></li>`;
   }
+  ex.forEach(x=>{
+    const sx=((is24()?SUBS24:SUBS)[x.c]||[]).find(v=>v[0]===x.sub);
+    let fs=((is24()?CFEAT24:CFEAT)[x.c]||[]).filter(f=>f[0]<=x.n).map(f=>[f[0],f[1],f[2],'']);
+    if(sx)fs=fs.concat(sx[2].filter(f=>f[0]<=x.n).map(f=>[f[0],f[1],f[2],sx[1]]));
+    html+=`<li class="on mcli"><div class="hd">${esc(CL[x.c].n)} ${x.n}<small>multiclasse</small></div><div class="feats">${fs.sort((a,b)=>a[0]-b[0]).map(f=>item(f[1],f[2],'nível '+f[0]+(f[3]?' · '+f[3]:''))).join('')}</div></li>`;
+  });
   $('#tree').innerHTML=html;
 }
 function addHab(){
@@ -1023,7 +1061,7 @@ function gainXp(){
   S.xp=Math.max(0,(+S.xp||0)+n);$('#xp-amt').value='';commit();
 }
 function levelUp(){
-  const n=Math.min(20,(+S.nivel||1)+1);S.nivel=n;commit();
+  if(nivelTotal()>=20)return;const n=nivelMain()+1;S.nivel=n;commit();
   efeito('crit','Nível '+n,'⭐ SUBIU DE NÍVEL!');
 }
 
@@ -1086,7 +1124,7 @@ function desfazerMagia(key){
   save();rc();
 }
 function renderSpellSearch(){
-  const g=$('#sp-res'),q=norm($('#sp-q').value.trim()),lv=$('#sp-lv').value,mine=$('#sp-mine-cls').checked,c=SPC[S.classe];
+  const g=$('#sp-res'),q=norm($('#sp-q').value.trim()),lv=$('#sp-lv').value,mine=$('#sp-mine-cls').checked,c=classes().map(x=>SPC[x.c]).filter(Boolean);
   const has=new Set((S.spl||[]).filter(v=>typeof v==='string'));
   const out=(is24()?SPELLS24:SPELLS).filter(x=>(lv===''||x[0]===+lv)&&(!mine||!c||x[4].includes(c))&&(!q||norm(x[1]+' '+x[2]).includes(q)));
   $('#sp-count').textContent=out.length+' magia(s)'+(mine&&c?' da sua classe':'')+(out.length>40?' · mostrando 40, busque pelo nome ou escolha o círculo':'');
@@ -1099,6 +1137,59 @@ function addCustomSpell(){
   $('#hb-n').value='';$('#hb-d').value='';$('#hb-msg').textContent='Magia adicionada.';
 }
 
+/* multiclasse: S.classe/S.nivel é a classe principal; S.mc guarda as outras */
+const REQ={barbaro:['for'],bardo:['car'],bruxo:['car'],clerigo:['sab'],druida:['sab'],feiticeiro:['car'],guerreiro:['for|des'],guardiao:['des','sab'],ladino:['des'],mago:['int'],monge:['des','sab'],paladino:['for','car']};
+const nivelMain=(s=S)=>Math.min(20,Math.max(1,+s.nivel||1));
+function mcList(s=S){
+  let resta=20-nivelMain(s);const vistos=new Set([s.classe]),out=[];
+  (Array.isArray(s.mc)?s.mc:[]).forEach((x,i)=>{
+    if(!x||!REQ[x.c]||vistos.has(x.c)||resta<1||!REQ[s.classe])return;
+    const n=Math.min(resta,Math.max(1,Math.floor(+x.n)||1));resta-=n;vistos.add(x.c);out.push({i,c:x.c,n,sub:typeof x.sub==='string'?x.sub:''});
+  });
+  return out;
+}
+const nivelTotal=(s=S)=>nivelMain(s)+mcList(s).reduce((a,x)=>a+x.n,0);
+const classes=(s=S)=>[{c:CL[s.classe]?s.classe:'guerreiro',n:nivelMain(s)},...mcList(s)];
+/* espaços: uma só classe conjuradora usa a própria tabela; duas ou mais somam na tabela de conjurador completo; bruxo é à parte */
+function slotsMulti(){
+  const cs=classes(),conj=cs.filter(x=>CL[x.c].t==='full'||CL[x.c].t==='half');
+  let a=Array(9).fill(0);
+  if(conj.length===1)a=slotsFor(CL[conj[0].c],conj[0].n);
+  else if(conj.length>1){
+    const nv=conj.reduce((t,x)=>t+(CL[x.c].t==='full'?x.n:is24()?Math.ceil(x.n/2):Math.floor(x.n/2)),0);
+    if(nv)FULL[Math.min(20,nv)-1].forEach((n,i)=>a[i]=n);
+  }
+  const b=cs.find(x=>CL[x.c].t==='pact');
+  if(b)slotsFor(CL.bruxo,b.n).forEach((n,i)=>a[i]+=n);
+  return a;
+}
+const dadosVida=()=>classes().flatMap(x=>Array(x.n).fill(CL[x.c].d)).sort((a,b)=>b-a);
+function renderMulti(){
+  const g=$('#mc-box'),ex=mcList(),usadas=new Set([S.classe,...ex.map(x=>x.c)]),total=nivelTotal(),dis=ro?' disabled':'';
+  g.hidden=!REQ[S.classe];if(g.hidden){g.innerHTML='';return;}
+  const opts=sel=>Object.keys(REQ).filter(k=>k===sel||!usadas.has(k)).map(k=>`<option value="${k}"${k===sel?' selected':''}>${CL[k].n}</option>`).join('');
+  const base=k=>(+S['a_'+k]||10)+raceBonus(S)[k]+featBonus()[k];
+  const falta=ex.length?classes().filter(x=>!REQ[x.c].every(r=>r.split('|').some(k=>base(k)>=13))).map(x=>CL[x.c].n):[];
+  g.innerHTML=`<div class="sub">Multiclasse</div>`+ex.map(x=>{
+    const subs=(is24()?SUBS24:SUBS)[x.c]||[];
+    return `<div class="mcl"><select data-mc="c" data-i="${x.i}" aria-label="Classe extra"${dis}>${opts(x.c)}</select><input type="number" inputmode="numeric" min="1" max="19" value="${x.n}" data-mc="n" data-i="${x.i}" aria-label="Nível em ${CL[x.c].n}"${dis}><button type="button" class="btn" data-mcdel="${x.i}" aria-label="Remover ${CL[x.c].n}"${dis}>×</button><select class="mcsub" data-mc="sub" data-i="${x.i}" aria-label="Subclasse de ${CL[x.c].n}"${dis}><option value="">Sem subclasse</option>${subs.map(v=>`<option value="${v[0]}"${v[0]===x.sub?' selected':''}>${esc(v[1])}</option>`).join('')}</select></div>`;
+  }).join('')
+  +(total<20&&ex.length<3?`<button type="button" class="btn" id="mc-add"${dis}>+ Adicionar classe</button>`:'')
+  +(ex.length?`<p class="hint"><b>Nível total ${total}</b>: ${classes().map(x=>CL[x.c].n+' '+x.n).join(' / ')}. O campo Nível lá em cima é só o de ${CL[S.classe].n}.</p>`:'')
+  +(falta.length?`<p class="hint">Atenção: a regra pede 13 no atributo principal para multiclasse (falta para ${falta.join(', ')}).</p>`:'');
+}
+function mcMudar(t){
+  const list=Array.isArray(S.mc)?S.mc.slice():[],i=+t.dataset.i,x=Object.assign({},list[i]);
+  if(t.dataset.mc==='c'){x.c=t.value;x.sub='';}
+  else if(t.dataset.mc==='n')x.n=Math.min(19,Math.max(1,Math.floor(+t.value)||1));
+  else x.sub=t.value;
+  list[i]=x;S.mc=list;save();rc();
+}
+function mcAdd(){
+  const ex=mcList(),livre=Object.keys(REQ).find(k=>k!==S.classe&&!ex.some(x=>x.c===k));
+  if(!livre||nivelTotal()>=20)return;
+  S.mc=ex.map(x=>({c:x.c,n:x.n,sub:x.sub})).concat({c:livre,n:1,sub:''});save();rc();
+}
 function slotsFor(c,l){
   const a=Array(9).fill(0);
   if(c.t==='full')FULL[l-1].forEach((n,i)=>a[i]=n);
@@ -1134,7 +1225,7 @@ function bind(){
 
 function recalc(){
   const c=CL[S.classe]||CL.guerreiro;
-  const lvl=Math.min(20,Math.max(1,+S.nivel||1)), pb=2+Math.floor((lvl-1)/4);
+  const lvl=nivelTotal(), pb=2+Math.floor((lvl-1)/4);
   const M={},RB=raceBonus(S),FB=featBonus();
   AB.forEach(([k])=>{const v=S['a_'+k],base=v===''||v===undefined?10:+v;M[k]=mod(base+RB[k]+FB[k]);});
   renderAbil(RB,FB);
@@ -1150,7 +1241,7 @@ function recalc(){
     R['at:'+i]={l:(S['at'+i+'_n']||'Ataque '+(i+1)),m};
   }
   // magia
-  const attr=S.conj_attr==='auto'?c.a:S.conj_attr;
+  const attr=S.conj_attr==='auto'?(c.a||(classes().map(x=>CL[x.c].a).find(Boolean)||null)):S.conj_attr;
   if(attr){R.spatk={l:'Ataque de magia',m:M[attr]+pb};$('#cd').textContent=8+pb+M[attr];}
   else{delete R.spatk;$('#cd').textContent='—';$('#spatk').textContent='—';}
   // CA
@@ -1167,7 +1258,7 @@ function recalc(){
   $('#ca').textContent=ca;
   $('#ca_base').disabled=!['light','medium','heavy'].includes(S.ca_modo);
   // PV
-  const hpAuto=Math.max(1,c.d+M.con+(lvl-1)*(Math.floor(c.d/2)+1+M.con)+(S.raca_id==='anao_colina'||(is24()&&S.raca_id==='sp_anao')?lvl:0)+(hasTal('ep_fortitude')?40:0)+(hasTal('tough')?2*lvl:0));
+  const hpAuto=Math.max(1,c.d+M.con+classes().reduce((t,x,i)=>t+(x.n-(i?0:1))*(Math.floor(CL[x.c].d/2)+1+M.con),0)+(S.raca_id==='anao_colina'||(is24()&&S.raca_id==='sp_anao')?lvl:0)+(hasTal('ep_fortitude')?40:0)+(hasTal('tough')?2*lvl:0));
   const pvm=$('#pv_max');
   pvm.readOnly=!!S.pv_auto;
   if(S.pv_auto)pvm.value=hpAuto; else pvm.value=(S.pv_max===undefined||S.pv_max==='')?hpAuto:S.pv_max;
@@ -1175,13 +1266,14 @@ function recalc(){
   if(S.pv_atual===undefined){S.pv_atual=hpMax;$('#pv_atual').value=hpMax;}
   G={lvl,pb,hpMax,hpAuto};
   $('#hpfill').style.width=hpMax?Math.max(0,Math.min(100,(+S.pv_atual||0)/hpMax*100))+'%':'0';
-  $('#dv').textContent=lvl+'d'+c.d;
+  $('#dv').textContent=Object.entries(classes().reduce((o,x)=>{o[CL[x.c].d]=(o[CL[x.c].d]||0)+x.n;return o;},{})).sort((a,b)=>b[0]-a[0]).map(([f,n])=>n+'d'+f).join(' + ');
+  renderMulti();
   // proficiência, passiva
   $('#pb').textContent=fmt(pb);
   $('#pp').textContent=10+R['sk:percepcao'].m+(!is24()&&hasTal('observant')?5:0);
   // slots
   const auto=c.t!=='manual';
-  const tot=auto?slotsFor(c,lvl):[1,2,3,4,5,6,7,8,9].map(i=>+S['t'+i]||0);
+  const tot=auto?slotsMulti():[1,2,3,4,5,6,7,8,9].map(i=>+S['t'+i]||0);
   [1,2,3,4,5,6,7,8,9].forEach(i=>{
     const n=tot[i-1], inp=$('#t'+i);
     if(auto){inp.value=n;}
@@ -1191,6 +1283,10 @@ function recalc(){
     $('#slot'+i).classList.toggle('off',n===0);
   });
   $('#slotnote').textContent=c.t==='pact'?'Bruxo: todos os espaços têm o mesmo círculo e voltam num descanso curto ou longo.':c.t==='none'?'Esta classe não conjura por conta própria. Para uma subclasse conjuradora, escolha “Outra” e informe os espaços.':c.t==='manual'?'Informe o total de espaços de cada círculo.':'Toque num quadrado para marcar um espaço gasto.';
+  if(mcList().length&&auto){
+    const cds=classes().filter(x=>CL[x.c].a).map(x=>`${CL[x.c].n}: CD ${8+pb+M[CL[x.c].a]}, ataque ${fmt(M[CL[x.c].a]+pb)}`).join(' · ');
+    $('#slotnote').textContent='Multiclasse: espaços somados pela regra.'+(classes().some(x=>x.c==='bruxo')?' Os de bruxo entram no círculo deles e voltam no descanso curto.':'')+(cds?' '+cds+'.':'');
+  }
   SLOTS=tot;renderMySpells();
   renderTree(lvl);
   // textos e marcas
@@ -1372,7 +1468,7 @@ function cardInfo(e){
   }else{
     const c=CL[e.s.classe]||CL.outra,lv=Math.min(20,Math.max(1,+e.s.nivel||1));
     nome=e.s.nome||'Sem nome';
-    l1=c.n.split(' (')[0]+' · nível '+lv;
+    const ex=mcList(e.s);l1=ex.length?[c.n+' '+lv,...ex.map(x=>CL[x.c].n+' '+x.n)].join(' / '):c.n.split(' (')[0]+' · nível '+lv;
     l2=[e.s.raca,e.s.antecedente].filter(Boolean).join(' · ')||'Raça não definida';
   }
   return {mon,nome,l1,l2,img:safeImg(e.s&&e.s.img)};
@@ -1773,12 +1869,13 @@ function curto(){
 function descansar(){
   if(ro)return;
   const c=CL[S.classe],livres=Math.max(0,G.lvl-(+S.dv_usados||0)),n=Math.min(livres,+$('#short-n').value||0);
-  const con=Math.floor(((+$('#a_con').value||10)-10)/2);
-  let cura=0;for(let i=0;i<n;i++)cura+=Math.max(0,d(c.d)+con);
+  const con=Math.floor(((+$('#a_con').value||10)-10)/2),dados=dadosVida(),ini=+S.dv_usados||0;
+  let cura=0;for(let i=0;i<n;i++)cura+=Math.max(0,d(dados[ini+i]||c.d)+con);
   const antes=+S.pv_atual||0;
   S.pv_atual=Math.min(G.hpMax,antes+cura);S.dv_usados=(+S.dv_usados||0)+n;
-  if(c.t==='pact'){for(let i=1;i<=9;i++)S['u'+i]=0;S.spu={};}
-  const msg=`Recuperou ${S.pv_atual-antes} PV gastando ${n} dado(s) de vida.`+(c.t==='pact'?' Espaços de bruxo recuperados.':'');
+  const bx=classes().find(x=>x.c==='bruxo');
+  if(bx){if(!mcList().length){for(let i=1;i<=9;i++)S['u'+i]=0;S.spu={};}else{const [q,cir]=PACT[bx.n-1];S['u'+cir]=Math.max(0,(+S['u'+cir]||0)-q);}}
+  const msg=`Recuperou ${S.pv_atual-antes} PV gastando ${n} dado(s) de vida.`+(bx?' Espaços de bruxo recuperados.':'');
   commit();curto();curto();$('#short-msg').textContent=msg;
 }
 const iniKey=()=>'iniciativa-'+(curLocal?curLocal.id:SRVC);
@@ -1803,13 +1900,34 @@ function renderPainel(){
       +(c.length?`<small><b>${esc(c.join(', '))}</b></small>`:'')+'</div>';
   }).join('')||'<p class="empty">Nenhuma ficha na mesa ainda.</p>';
 }
+const MABAS=[['🎲 Jogo',['srv-dice','srv-hist']],['👑 Mestre',['srv-painel']],['📜 Fichas',['srv-dm','srv-pl','srv-imp']],['👥 Grupo',['srv-members-card','srv-sair']]];
+let MABA=0;
+function setMAba(i){
+  MABA=i;const todos=MABAS.flatMap(a=>a[1]);
+  todos.forEach(id=>$('#'+id).classList.toggle('fora',!MABAS[i][1].includes(id)));
+  $$('#mtabs button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+const tom=t=>[...String(t||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+function vestirMesa(code,nome){
+  $('#srv-hero').style.setProperty('--h',tom(code));
+  $('#srv-crest').textContent=(String(nome||'?').trim()[0]||'?').toUpperCase();
+  $('#srv-faces').innerHTML='';
+  const mestre=!!curLocal||(MES.find(x=>x.code===code)||{}).dm===UID;
+  $$('#mtabs button')[1].hidden=!mestre;
+  setMAba(0);
+}
 function ligarExtras(){
+  $('#mtabs').innerHTML=MABAS.map((a,i)=>`<button type="button" data-maba="${i}">${a[0]}</button>`).join('');
+  $('#mtabs').onclick=ev=>{const b=ev.target.closest('[data-maba]');if(b)setMAba(+b.dataset.maba);};
   $('#stabs').innerHTML=ABAS.map((a,i)=>`<button type="button" data-aba="${i}">${a[0]}</button>`).join('');
   $('#stabs').onclick=ev=>{const b=ev.target.closest('[data-aba]');if(b){setAba(+b.dataset.aba);window.scrollTo(0,0);}};
   document.addEventListener('click',ev=>{
     const b=ev.target.closest('[data-cond]');if(!b||ro)return;
     const c=b.dataset.cond,on=conds(S);S.cond=on.includes(c)?on.filter(x=>x!==c):on.concat(c);save();rc();
   });
+  $('#mc-box').addEventListener('change',ev=>{if(ev.target.dataset.mc&&!ro){ev.stopPropagation();mcMudar(ev.target);}});
+  $('#mc-box').addEventListener('input',ev=>ev.stopPropagation());
+  $('#mc-box').addEventListener('click',ev=>{if(ro)return;const b=ev.target.closest('button');if(!b)return;if(b.id==='mc-add')mcAdd();else if(b.dataset.mcdel!==undefined){S.mc=(S.mc||[]).filter((x,i)=>i!==+b.dataset.mcdel);save();rc();}});
   $('#b-short').onclick=curto;$('#short-ok').onclick=descansar;
   $('#painel').addEventListener('change',ev=>{
     const k=ev.target.dataset.ini;if(k===undefined)return;
@@ -1911,6 +2029,11 @@ function setTab(t){
 function renderPerfil(){
   const has=!!PERFIL.nome,ok=!!(DB&&perfilOk),inp=$('#ap-nome'),bio=$('#ap-bio');
   $('#h-perfil').textContent=has?'Seu perfil de conta':'Criar perfil de conta';
+  const pc=$('#perfil-card'),grid=$('#srvgrid');
+  if(!pc.contains(document.activeElement)){
+    if(has){if(grid.nextElementSibling!==pc)grid.after(pc);pc.style.marginTop='14px';}
+    else{const head=$('#b-srv-new').parentNode;if(head.previousElementSibling!==pc)head.before(pc);pc.style.marginTop='0';}
+  }
   if(document.activeElement!==inp)inp.value=PERFIL.nome;
   if(document.activeElement!==bio)bio.value=PERFIL.bio||'';
   $('#ap-save').textContent=has?'Salvar perfil':'Criar perfil';
@@ -1960,8 +2083,9 @@ async function loadMesas(){
 function renderMesas(){
   const g=$('#srvgrid');
   if(!MES.length&&!LM.length){g.innerHTML='<p class="empty">Nenhuma mesa ainda. Crie uma (com ou sem conta) ou entre com o código que o mestre passou.</p>';return;}
-  const loc=LM.map(m=>`<article class="fc"><button type="button" class="fo" data-lsrv="${esc(m.id)}"><i class="bd">Neste aparelho</i><b>${esc(m.nome)}</b><span>Código ${esc(m.code)} · ${m.fichas.length+m.imp.length} ficha(s)</span><small>Sem conta · só neste aparelho</small></button></article>`).join('');
-  g.innerHTML=loc+MES.map(m=>`<article class="fc"><button type="button" class="fo" data-srv="${esc(m.code)}"><i class="bd">${m.dm===UID?'Mestre':'Jogador'}</i><b>${esc(m.nome)}</b><span>Código ${esc(m.code)}</span><small>${m.dmNome?'Mestre: '+esc(m.dmNome):'Toque para abrir'}</small></button></article>`).join('');
+  const card=(attr,id,h,papel,nome,l1,l2)=>`<article class="mcard" style="--h:${tom(h)}"><button type="button" ${attr}="${esc(id)}"><span class="crest" aria-hidden="true">${esc((String(nome||'?').trim()[0]||'?').toUpperCase())}</span><span class="mi"><i class="bd">${papel}</i><b>${esc(nome)}</b><span>${l1}</span><small>${l2}</small></span><span class="seta" aria-hidden="true">›</span></button></article>`;
+  g.innerHTML=LM.map(m=>card('data-lsrv',m.id,m.code,'Neste aparelho',m.nome,`Código ${esc(m.code)} · ${m.fichas.length+m.imp.length} ficha(s)`,'Sem conta · só neste aparelho')).join('')
+    +MES.map(m=>card('data-srv',m.code,m.code,m.dm===UID?'👑 Mestre':'🛡️ Jogador',m.nome,`Código ${esc(m.code)}`,m.dmNome?'Mestre: '+esc(m.dmNome):'Toque para abrir')).join('');
 }
 function openForm(m){
   srvMode=m;$('#srv-form').hidden=false;
@@ -2043,6 +2167,7 @@ async function loadMembers(){
     if(c!==SRVC)return;
     const ms=sn.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>(b.dm?1:0)-(a.dm?1:0)||(a.nome||'').localeCompare(b.nome||'','pt-BR'));
     MEMB={};ms.forEach(m=>{if(m.id)MEMB[m.id]=m;});
+    $('#srv-faces').innerHTML=ms.slice(0,8).map(m=>avatar(safeImg(m.img),m.nome,'sm')).join('')+`<span>${ms.length} na mesa</span>`;
     g.innerHTML=ms.map(m=>`<div class="srow"><div class="mrow">${avatar(safeImg(m.img),m.nome,'sm')}<div class="t"><b>${esc(m.nome||'Jogador')}</b>${m.bio?`<small>${esc(m.bio)}</small>`:''}</div></div><small>${m.dm?'Mestre':'Jogador'}</small></div>`).join('')||'<p class="empty">Ninguém ainda.</p>';
     if(!$('#srv-dm').hidden)renderSrvSheets();
   }catch(e){g.innerHTML='<p class="empty">Não consegui carregar os membros.</p>';}
@@ -2059,7 +2184,7 @@ function openServer(code){
   $('#srv-leave').textContent=dm?'Excluir mesa':'Sair da mesa';
   $('#srv-leave').classList.remove('arm');
   SHEETS=[];HIST={};HF='';$('#hmsg').textContent='';renderSrvSheets();renderMine();renderHist();loadMembers();
-  show('srv');rollMesa=mesaAtual();resetRoll();
+  show('srv');vestirMesa(code,m.nome);rollMesa=mesaAtual();resetRoll();
   watchSheets(code);watchRolls(code);
 }
 async function setShare(fid,mode){
@@ -2186,7 +2311,7 @@ function wireI(){
       if(alvo==='perfil')$('#ap-msg').textContent=m;else setStatus(m);
     }
   });
-  $('#who').onclick=()=>{fromSrv=false;show('lib');setTab('mesas');};
+  $('#who').onclick=()=>{fromSrv=false;show('lib');setTab('mesas');$('#perfil-card').scrollIntoView({block:'start'});};
   let bt=null;
   $('#b-save').onclick=async()=>{
     if(!cur||ro)return;
@@ -2256,7 +2381,7 @@ function openLocal(id){
   $('#srv-dm-h').textContent='Fichas na mesa';HF='';$('#hmsg').textContent='';renderHist();$('#srv-pl-hint').textContent='Adicione as suas fichas à mesa. Elas continuam editáveis e aparecem na lista acima.';
   $('#srv-leave').textContent='Excluir mesa';$('#srv-leave').classList.remove('arm');
   $('#imp-msg').textContent='';
-  renderLocal();show('srv');rollMesa=mesaAtual();resetRoll();
+  renderLocal();show('srv');vestirMesa(m.code,m.nome);rollMesa=mesaAtual();resetRoll();
 }
 function toggleLocalShare(fid){
   const m=curLocal;if(!m)return;
